@@ -1,6 +1,34 @@
 const API_CARRITO = 'http://localhost:3000/api';
 const IVA_ECUADOR = 0.15;
 
+const CIUDADES_POR_PROVINCIA = {
+  'Azuay': ['Cuenca', 'Girón', 'Gualaceo', 'Nabón', 'Paute', 'Pucará', 'San Fernando', 'Santa Isabel', 'Sigsig', 'Oña', 'Chordeleg', 'El Pan', 'Sevilla de Oro', 'Guachapala', 'Camilo Ponce Enríquez'],
+  'Bolívar': ['Guaranda', 'Chillanes', 'Chimbo', 'Echeandía', 'San Miguel', 'Caluma', 'Las Naves'],
+  'Cañar': ['Azogues', 'Biblián', 'Cañar', 'La Troncal', 'El Tambo', 'Déleg', 'Suscal'],
+  'Carchi': ['Tulcán', 'Bolívar', 'Espejo', 'Mira', 'Montúfar', 'San Pedro de Huaca'],
+  'Chimborazo': ['Riobamba', 'Alausí', 'Colta', 'Chambo', 'Chunchi', 'Guamote', 'Guano', 'Pallatanga', 'Penipe', 'Cumandá'],
+  'Cotopaxi': ['Latacunga', 'La Maná', 'Pangua', 'Pujilí', 'Salcedo', 'Saquisilí', 'Sigchos'],
+  'El Oro': ['Machala', 'Arenillas', 'Atahualpa', 'Balsas', 'Chilla', 'El Guabo', 'Huaquillas', 'Marcabelí', 'Pasaje', 'Piñas', 'Portovelo', 'Santa Rosa', 'Zaruma', 'Las Lajas'],
+  'Esmeraldas': ['Esmeraldas', 'Eloy Alfaro', 'Muisne', 'Quinindé', 'San Lorenzo', 'Atacames', 'Rioverde'],
+  'Galápagos': ['San Cristóbal', 'Isabela', 'Santa Cruz'],
+  'Guayas': ['Guayaquil', 'Alfredo Baquerizo Moreno', 'Balao', 'Balzar', 'Colimes', 'Daule', 'Durán', 'El Empalme', 'El Triunfo', 'Milagro', 'Naranjal', 'Naranjito', 'Palestina', 'Pedro Carbo', 'Samborondón', 'Santa Lucía', 'Salitre', 'San Jacinto de Yaguachi', 'Playas', 'Simón Bolívar', 'Coronel Marcelino Maridueña', 'Lomas de Sargentillo', 'Nobol', 'General Antonio Elizalde', 'Isidro Ayora'],
+  'Imbabura': ['Ibarra', 'Antonio Ante', 'Cotacachi', 'Otavalo', 'Pimampiro', 'San Miguel de Urcuquí'],
+  'Loja': ['Loja', 'Calvas', 'Catamayo', 'Celica', 'Chaguarpamba', 'Espíndola', 'Gonzanamá', 'Macará', 'Paltas', 'Puyango', 'Saraguro', 'Sozoranga', 'Zapotillo', 'Pindal', 'Quilanga', 'Olmedo'],
+  'Los Ríos': ['Babahoyo', 'Baba', 'Montalvo', 'Puebloviejo', 'Quevedo', 'Urdaneta', 'Ventanas', 'Vinces', 'Palenque', 'Buena Fe', 'Valencia', 'Mocache', 'Quinsaloma'],
+  'Manabí': ['Portoviejo', 'Bolívar', 'Chone', 'El Carmen', 'Flavio Alfaro', 'Jipijapa', 'Junín', 'Manta', 'Montecristi', 'Paján', 'Pichincha', 'Rocafuerte', 'Santa Ana', 'Sucre', 'Tosagua', '24 de Mayo', 'Pedernales', 'Olmedo', 'Puerto López', 'Jama', 'Jaramijó', 'San Vicente'],
+  'Morona Santiago': ['Morona', 'Gualaquiza', 'Limón Indanza', 'Palora', 'Santiago', 'Sucúa', 'Huamboya', 'San Juan Bosco', 'Taisha', 'Logroño', 'Pablo Sexto', 'Tiwintza'],
+  'Napo': ['Tena', 'Archidona', 'El Chaco', 'Quijos', 'Carlos Julio Arosemena Tola'],
+  'Orellana': ['Francisco de Orellana', 'Aguarico', 'La Joya de los Sachas', 'Loreto'],
+  'Pastaza': ['Pastaza', 'Mera', 'Santa Clara', 'Arajuno'],
+  'Pichincha': ['Quito', 'Cayambe', 'Mejía', 'Pedro Moncayo', 'Rumiñahui', 'San Miguel de los Bancos', 'Pedro Vicente Maldonado', 'Puerto Quito'],
+  'Santa Elena': ['Santa Elena', 'La Libertad', 'Salinas'],
+  'Santo Domingo de los Tsáchilas': ['Santo Domingo', 'La Concordia'],
+  'Sucumbíos': ['Lago Agrio', 'Gonzalo Pizarro', 'Putumayo', 'Shushufindi', 'Sucumbíos', 'Cascales', 'Cuyabeno'],
+  'Tungurahua': ['Ambato', 'Baños de Agua Santa', 'Cevallos', 'Mocha', 'Patate', 'Quero', 'San Pedro de Pelileo', 'Santiago de Píllaro', 'Tisaleo'],
+  'Zamora Chinchipe': ['Zamora', 'Chinchipe', 'Nangaritza', 'Yacuambi', 'Yantzaza', 'El Pangui', 'Centinela del Cóndor', 'Palanda', 'Paquisha']
+};
+
+
 // HU-22: dirección de entrega. La ubicación por mapa se dejó opcional para no bloquear compras.
 let ubicacionSeleccionada = { latitud: null, longitud: null };
 
@@ -156,11 +184,15 @@ async function cargarCarrito() {
         <div class="checkout-grid">
           <div class="checkout-field">
             <label>Provincia</label>
-            <input type="text" id="entrega-provincia" placeholder="Ej: Pichincha">
+            <select id="entrega-provincia" onchange="cargarCiudadesPorProvincia()">
+              <option value="">Selecciona una provincia</option>
+            </select>
           </div>
           <div class="checkout-field">
-            <label>Ciudad</label>
-            <input type="text" id="entrega-ciudad" placeholder="Ej: Quito">
+            <label>Ciudad / Cantón</label>
+            <select id="entrega-ciudad" disabled>
+              <option value="">Primero selecciona una provincia</option>
+            </select>
           </div>
           <div class="checkout-field checkout-full">
             <label>Dirección exacta</label>
@@ -259,11 +291,67 @@ async function cargarCarrito() {
         </div>
       </div>
     `;
+
+    inicializarSelectsEntrega();
+    mostrarCamposPago();
   } catch (error) {
     document.getElementById('contenido-carrito').innerHTML =
       '<p>Error al conectar con el servidor.</p>';
   }
 }
+
+
+function inicializarSelectsEntrega() {
+  const provinciaSelect = document.getElementById('entrega-provincia');
+  const ciudadSelect = document.getElementById('entrega-ciudad');
+
+  if (!provinciaSelect || !ciudadSelect) return;
+
+  provinciaSelect.innerHTML = '<option value="">Selecciona una provincia</option>';
+
+  Object.keys(CIUDADES_POR_PROVINCIA)
+    .sort((a, b) => a.localeCompare(b, 'es'))
+    .forEach(provincia => {
+      const option = document.createElement('option');
+      option.value = provincia;
+      option.textContent = provincia;
+      provinciaSelect.appendChild(option);
+    });
+
+  ciudadSelect.innerHTML = '<option value="">Primero selecciona una provincia</option>';
+  ciudadSelect.disabled = true;
+}
+
+function cargarCiudadesPorProvincia() {
+  const provinciaSelect = document.getElementById('entrega-provincia');
+  const ciudadSelect = document.getElementById('entrega-ciudad');
+
+  if (!provinciaSelect || !ciudadSelect) return;
+
+  const provincia = provinciaSelect.value;
+  const ciudades = CIUDADES_POR_PROVINCIA[provincia] || [];
+
+  ciudadSelect.innerHTML = '';
+
+  if (!provincia || ciudades.length === 0) {
+    ciudadSelect.disabled = true;
+    ciudadSelect.innerHTML = '<option value="">Primero selecciona una provincia</option>';
+    return;
+  }
+
+  ciudadSelect.disabled = false;
+  ciudadSelect.innerHTML = '<option value="">Selecciona una ciudad o cantón</option>';
+
+  ciudades
+    .sort((a, b) => a.localeCompare(b, 'es'))
+    .forEach(ciudad => {
+      const option = document.createElement('option');
+      option.value = ciudad;
+      option.textContent = ciudad;
+      ciudadSelect.appendChild(option);
+    });
+}
+
 
 function mostrarCamposPago() {
   const metodo = document.getElementById('metodo-pago')?.value;
